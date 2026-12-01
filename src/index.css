@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: light;
+    color: #142d23;
+    background: #f4f6f2;
+    font-family: "Avenir Next", system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .directory-banner {
+    background-color: #123f32;
+    background-image: linear-gradient(110deg, #102e26, #19513f);
+  }
+
+  .directory-banner::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image: repeating-radial-gradient(
+      circle at 83% 115%,
+      transparent 0 26px,
+      #b6e5c533 27px 28px
+    );
+    mask-image: linear-gradient(to right, transparent 20%, #000 78%);
+    opacity: 0.72;
+    content: "";
+  }
+
+  .student-avatar {
+    color: #18583b;
+    background-color: #e1f2e8;
+  }
+
+  li:nth-child(3n + 2) .student-avatar {
+    color: #53418c;
+    background-color: #eee9fb;
+  }
+
+  li:nth-child(3n) .student-avatar {
+    color: #795018;
+    background-color: #fbefd9;
+  }
+}

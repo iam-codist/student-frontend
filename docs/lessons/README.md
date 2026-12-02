@@ -1,14 +1,14 @@
-# Daily classroom lessons
+# Full-Stack Development with Spring Boot and React
 
 Use these notes to repeat each classroom exercise independently. Start with the smallest example, predict the output before running it, and then trace the matching code in the Student Portal.
 
-| Date | Lesson | Practice |
-| --- | --- | --- |
-| 2 December 2026 | [Asynchronous JavaScript, request callbacks, and Fetch](./2026-12-02-async-callbacks-fetch.md) | Run three CodePen examples, trace a Spring Boot request in DevTools, and try an optional Axios comparison. |
+| Topic | Practice |
+| --- | --- |
+| [Asynchronous JavaScript, Request Callbacks, and the Fetch API](./async-javascript-callbacks-and-fetch.md) | Run examples in CodePen, trace a Spring Boot request in DevTools, and try an optional Axios comparison. |
 
-## End-of-day lesson format
+## Lesson format
 
-Add one dated Markdown file here after each teaching day and link it in the table. Use `YYYY-MM-DD-topic.md` for the filename. For each new topic:
+Add each new topic as a Markdown file named for the subject and link it in the table. For each lesson:
 
 1. Explain what it is and define the vocabulary students need.
 2. Give a small runnable example with the expected output.

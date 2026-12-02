@@ -10,7 +10,7 @@ This React project uses one entry point and three small dashboards. Spring Secur
 
 ## Classroom materials
 
-Open the [daily lesson notes](docs/lessons/README.md) for beginner explanations, runnable examples, and links to the matching portal code.
+Open [Full-Stack Development with Spring Boot and React](docs/lessons/README.md) for beginner explanations, runnable examples, and links to the matching portal code.
 
 ## Run the portal
 

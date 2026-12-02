@@ -1,46 +1,150 @@
-@import "tailwindcss";
-
-@layer base {
-  :root {
+:root {
     color-scheme: light;
-    color: #142d23;
-    background: #f4f6f2;
-    font-family: "Avenir Next", system-ui, sans-serif;
-  }
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    color: #17312a;
+    background: #f5f7f5;
 }
 
-@layer components {
-  .directory-banner {
-    background-color: #123f32;
-    background-image: linear-gradient(110deg, #102e26, #19513f);
-  }
+body {
+    margin: 0;
+}
 
-  .directory-banner::before {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background-image: repeating-radial-gradient(
-      circle at 83% 115%,
-      transparent 0 26px,
-      #b6e5c533 27px 28px
-    );
-    mask-image: linear-gradient(to right, transparent 20%, #000 78%);
-    opacity: 0.72;
-    content: "";
-  }
+a {
+    color: #125743;
+    text-underline-offset: 0.18em;
+}
 
-  .student-avatar {
-    color: #18583b;
-    background-color: #e1f2e8;
-  }
+.page {
+    max-width: 58rem;
+    margin: auto;
+    padding: 2rem 1rem;
+}
 
-  li:nth-child(3n + 2) .student-avatar {
-    color: #53418c;
-    background-color: #eee9fb;
-  }
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #d6e2da;
+    padding-bottom: 1rem;
+}
 
-  li:nth-child(3n) .student-avatar {
-    color: #795018;
-    background-color: #fbefd9;
-  }
+h1, h2, h3, dl, dd, .notice p, .directory > p {
+    margin: 0;
+}
+
+.directory {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.student-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.student-card, .notice {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 1rem;
+    border: 1px solid #d6e2da;
+    border-radius: 0.5rem;
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+.student-card h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.student-card dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 0.75rem;
+}
+
+.student-card dt {
+    color: #465d53;
+}
+
+button, .button {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    background: #125743;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+button:hover, .button:hover {
+    background: #0d4434;
+}
+
+:focus-visible {
+    outline: 2px solid #125743;
+    outline-offset: 3px;
+}
+
+.page-actions, .link-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.page-actions button { margin-top: 0; }
+
+.button-secondary {
+    border-color: #b9cbbf;
+    background: #fff;
+    color: #125743;
+}
+
+.button-secondary:hover { background: #edf4ef; }
+
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.link-panel {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.link-form label {
+    display: block;
+    margin-top: 0.75rem;
+    font-weight: 600;
+}
+
+.link-form input {
+    display: block;
+    box-sizing: border-box;
+    width: min(100%, 20rem);
+    margin-top: 0.25rem;
+    padding: 0.5rem;
+    border: 1px solid #b9cbbf;
+    border-radius: 0.375rem;
+    font: inherit;
+}
+
+.link-queue {
+    display: grid;
+    width: 100%;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }

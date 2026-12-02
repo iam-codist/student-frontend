@@ -1,5 +1,7 @@
 # Asynchronous JavaScript, Request Callbacks, and the Fetch API
 
+[Course roadmap](README.md) · Previous: [JavaScript fundamentals and the DOM](javascript-fundamentals-and-dom.md) · Next: [React and full-stack integration](react-and-full-stack-integration.md)
+
 By the end of this lesson, you should be able to explain what happens while a request is pending, handle a result with a callback, and fetch JSON from Spring Boot. The first three exercises run in CodePen. The project exercises use your local Student Portal with Spring Boot running. [Portal setup](../../README.md#run-the-portal)
 
 ## 1. Asynchronous JavaScript

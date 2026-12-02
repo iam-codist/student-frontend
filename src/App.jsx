@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import StudentDetails from "./StudentDetails";
 import AdminDashboard from "./components/AdminDashboard";
+import LinkRequestForm from "./components/LinkRequestForm";
 import LoginPage from "./components/LoginPage";
 import { loadStudentView, logoutSession } from "./studentApi";
 
 const buttonClass =
     "inline-flex min-h-10 items-center rounded-lg bg-[#124a39] px-4 text-sm font-semibold text-white hover:bg-[#0a3629] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#124a39]";
 
-function DirectoryNotice({ kind, onRetry }) {
+function DirectoryNotice({ kind, onRetry, account }) {
     if (kind === "loading") {
         return <p role="status" className="mt-6 text-[#506358]">Loading student records…</p>;
     }
@@ -24,9 +25,12 @@ function DirectoryNotice({ kind, onRetry }) {
         <section className="mt-6 rounded-2xl border border-[#dfe7e1] bg-white p-6" role={kind === "error" ? "alert" : undefined}>
             <h2 className="text-xl font-bold tracking-tight">{title}</h2>
             <p className="mt-2 text-sm text-[#506358]">{description}</p>
-            {kind === "error" && (
+            {kind === "unlinked" && "linkRequest" in (account ?? {}) && (
+                <LinkRequestForm initialRequest={account.linkRequest} />
+            )}
+            {(kind === "error" || kind === "unlinked") && (
                 <button className={`mt-5 ${buttonClass}`} type="button" onClick={onRetry}>
-                    Try again
+                    {kind === "unlinked" ? "Check again" : "Try again"}
                 </button>
             )}
         </section>
@@ -281,7 +285,7 @@ function App() {
                                 ))}
                             </ul>
                         ) : (
-                            <DirectoryNotice kind={view.kind} onRetry={retry} />
+                            <DirectoryNotice kind={view.kind} account={account} onRetry={retry} />
                         )}
                     </>
                 )}

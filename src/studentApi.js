@@ -163,6 +163,14 @@ export async function loadStudentView(signal) {
         return { kind: "sign-in", account: null, students: [] };
     }
 
+    if (account.canReadDirectory === false && "academicProfile" in account) {
+        if (account.academicProfile) {
+            return { kind: "profile", account, students: [account.academicProfile] };
+        }
+        const student = account.roles?.includes("STUDENT") || account.role === "STUDENT";
+        return { kind: student ? "unlinked" : "forbidden", account, students: [] };
+    }
+
     const directory = await request("/api/students", { signal });
     if (directory.ok) {
         const students = await directory.json();
@@ -248,6 +256,22 @@ export function fetchUnlinkedStudents(signal) {
 
 export function fetchUnlinkedUsers(signal) {
     return requestJson("/api/admin/users/unlinked", { signal });
+}
+
+export function submitStudentLinkRequest(rollNumber) {
+    return requestJson("/api/profile/link-requests", { method: "POST", body: { rollNumber } });
+}
+
+export function fetchStudentLinkRequests(signal) {
+    return requestJson("/api/admin/student-link-requests", { signal });
+}
+
+export function approveStudentLinkRequest(id, studentId) {
+    return requestJson(`/api/admin/student-link-requests/${id}/approve`, { method: "PUT", body: { studentId } });
+}
+
+export function rejectStudentLinkRequest(id) {
+    return requestJson(`/api/admin/student-link-requests/${id}/reject`, { method: "PUT" });
 }
 
 export function linkStudentToUser(studentId, userId) {

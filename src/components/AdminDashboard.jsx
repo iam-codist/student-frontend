@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+    approveStudentLinkRequest,
     assignUserRoles,
     createStudent,
     createUser,
     deleteStudent,
     fetchRoles,
+    fetchStudentLinkRequests,
     fetchUnlinkedStudents,
     fetchUnlinkedUsers,
     fetchUsers,
     linkStudentToUser,
+    rejectStudentLinkRequest,
     setUserEnabled,
     unlinkStudent,
     unlinkUser,
@@ -40,6 +43,7 @@ function AdminDashboard({ currentUser, students, onRefreshDirectory }) {
     const [roles, setRoles] = useState([]);
     const [unlinkedStudents, setUnlinkedStudents] = useState([]);
     const [unlinkedUsers, setUnlinkedUsers] = useState([]);
+    const [linkRequests, setLinkRequests] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [feedback, setFeedback] = useState("");
@@ -70,24 +74,26 @@ function AdminDashboard({ currentUser, students, onRefreshDirectory }) {
     const [editingStudent, setEditingStudent] = useState(null);
 
     const fetchAdminSnapshot = useCallback(async (signal) => {
-        const [userList, roleList, unlinkedStuds, unlinkedUsrs] = await Promise.all([
+        const [userList, roleList, unlinkedStuds, unlinkedUsrs, pendingRequests] = await Promise.all([
             fetchUsers(signal),
             fetchRoles(signal),
             fetchUnlinkedStudents(signal),
             fetchUnlinkedUsers(signal),
+            fetchStudentLinkRequests(signal),
         ]);
-        return { userList, roleList, unlinkedStuds, unlinkedUsrs };
+        return { userList, roleList, unlinkedStuds, unlinkedUsrs, pendingRequests };
     }, []);
 
     useEffect(() => {
         const controller = new AbortController();
         fetchAdminSnapshot(controller.signal)
-            .then(({ userList, roleList, unlinkedStuds, unlinkedUsrs }) => {
+            .then(({ userList, roleList, unlinkedStuds, unlinkedUsrs, pendingRequests }) => {
                 if (controller.signal.aborted) return;
                 setUsers(userList);
                 setRoles(roleList);
                 setUnlinkedStudents(unlinkedStuds);
                 setUnlinkedUsers(unlinkedUsrs);
+                setLinkRequests(pendingRequests);
                 setError("");
             })
             .catch((err) => {
@@ -104,7 +110,7 @@ function AdminDashboard({ currentUser, students, onRefreshDirectory }) {
     async function refreshAll() {
         setLoading(true);
         try {
-            const [{ userList, roleList, unlinkedStuds, unlinkedUsrs }] = await Promise.all([
+            const [{ userList, roleList, unlinkedStuds, unlinkedUsrs, pendingRequests }] = await Promise.all([
                 fetchAdminSnapshot(),
                 onRefreshDirectory?.(),
             ]);
@@ -112,6 +118,7 @@ function AdminDashboard({ currentUser, students, onRefreshDirectory }) {
             setRoles(roleList);
             setUnlinkedStudents(unlinkedStuds);
             setUnlinkedUsers(unlinkedUsrs);
+            setLinkRequests(pendingRequests);
         } catch (err) {
             setError(err.message || "Failed to refresh admin data.");
         } finally {
@@ -122,6 +129,21 @@ function AdminDashboard({ currentUser, students, onRefreshDirectory }) {
     function clearMessages() {
         setError("");
         setFeedback("");
+    }
+
+    async function reviewLinkRequest(request, studentId) {
+        clearMessages();
+        setBusyKey(`review-link-${request.id}`);
+        try {
+            if (studentId) await approveStudentLinkRequest(request.id, studentId);
+            else await rejectStudentLinkRequest(request.id);
+            setFeedback(studentId ? `Linked the academic record to ${request.username}.` : `Declined the request from ${request.username}.`);
+            await refreshAll();
+        } catch (error) {
+            setError(error.message);
+        } finally {
+            setBusyKey("");
+        }
     }
 
     // --- Onboarding Handlers ---
@@ -478,6 +500,7 @@ function AdminDashboard({ currentUser, students, onRefreshDirectory }) {
                 <div className="flex flex-wrap gap-2" role="tablist" aria-label="Admin management sections">
                     {[
                         { id: "onboarding", label: "Onboarding & Linking" },
+                        { id: "link-requests", label: `Link Requests (${linkRequests.length})` },
                         { id: "teachers", label: `Teachers (${teacherCount})` },
                         { id: "users", label: `Users & Offboarding (${users.length})` },
                         { id: "students", label: `Student Records (${students.length})` },
@@ -492,6 +515,7 @@ function AdminDashboard({ currentUser, students, onRefreshDirectory }) {
                                 setUserQuery("");
                                 setUserStatusFilter("all");
                                 setTab(item.id);
+                                if (item.id === "link-requests") void refreshAll();
                             }}
                             className={`rounded-lg px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#124a39] ${
                                 tab === item.id
@@ -675,6 +699,36 @@ function AdminDashboard({ currentUser, students, onRefreshDirectory }) {
             )}
 
             {/* TAB 2: USERS & OFFBOARDING */}
+            {tab === "link-requests" && (
+                <section className="space-y-4 rounded-2xl border border-[#dfe7e1] bg-white p-6">
+                    <h2 className="text-lg font-bold">Academic profile link requests</h2>
+                    <p className="text-sm text-[#506358]">Verify the requester’s identity against the academic record before approving.</p>
+                    {linkRequests.length === 0 && <p role="status" className="text-sm">{loading ? "Loading requests…" : "No requests awaiting review."}</p>}
+                    {linkRequests.map((request) => {
+                        const candidate = unlinkedStudents.find((student) => student.rollNumber.toLowerCase() === request.rollNumber.toLowerCase());
+                        return (
+                            <article key={request.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#dfe7e1] p-4">
+                                <div>
+                                    <h3 className="font-semibold">{request.username}</h3>
+                                    <p className="text-sm text-[#506358]">{request.email} · Requested {request.rollNumber}</p>
+                                    <p className="mt-1 text-sm">
+                                        {candidate ? `${candidate.name} · ${candidate.department} · Record ${candidate.id}` : "No unlinked record matches this roll number."}
+                                    </p>
+                                </div>
+                                <div className="flex gap-2">
+                                    <button type="button" className={secondaryBtn} disabled={Boolean(busyKey)} onClick={() => reviewLinkRequest(request)}>
+                                        Decline
+                                    </button>
+                                    <button type="button" className={primaryBtn} disabled={!candidate || Boolean(busyKey)} onClick={() => reviewLinkRequest(request, candidate.id)}>
+                                        Approve and link
+                                    </button>
+                                </div>
+                            </article>
+                        );
+                    })}
+                </section>
+            )}
+
             {(tab === "users" || showingTeachers) && (
                 <div className="space-y-6">
                     {showingTeachers && onboardUserForm}
